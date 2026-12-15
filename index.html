@@ -7,11 +7,12 @@
   <title>BIBI KOCHT — Amtliches Chaosministerium</title>
   <style>
     :root{
+      color-scheme:only light;
       --ink:#17130c; --paper:#fff4d6; --cream:#fffaf0; --red:#d63a2f; --blue:#164a8a;
       --gold:#f2b705; --green:#1d7a4f; --pink:#ff8fab; --shadow:8px 8px 0 var(--ink);
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
+    html{scroll-behavior:smooth; background:#fff4d6; color:#17130c}
     body{
       margin:0; color:var(--ink); background:
         radial-gradient(circle at 10% 10%, rgba(242,183,5,.45), transparent 28rem),
@@ -30,7 +31,7 @@
     a{color:inherit}
     .topbar{
       position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center;
-      gap:1rem; padding:.8rem clamp(1rem,4vw,3rem); background:rgba(255,250,240,.88);
+      gap:1rem; padding:.8rem clamp(1rem,4vw,3rem); background:#fffaf0;
       backdrop-filter:blur(14px); border-bottom:3px solid var(--ink);
     }
     .brand{font-weight:950; letter-spacing:.08em; text-transform:uppercase}
@@ -80,7 +81,7 @@
     .marquee{overflow:hidden; background:var(--ink); color:var(--paper); border-block:3px solid var(--ink); transform:rotate(-1deg) scale(1.02)}
     .marquee-track{display:flex; width:max-content; animation:marquee 22s linear infinite; padding:.8rem 0; font-weight:950; letter-spacing:.08em; text-transform:uppercase}
     .marquee span{padding:0 1.4rem; white-space:nowrap}
-    section{padding:4.5rem 0}
+    section{padding:4.5rem 0; scroll-margin-top:96px}
     .section-head{display:flex; justify-content:space-between; align-items:end; gap:2rem; margin-bottom:1.6rem}
     h2{font-size:clamp(2.4rem,6vw,4.8rem); line-height:.95; margin:0; letter-spacing:-.045em; text-transform:uppercase}
     .section-head p{max-width:30rem; font-size:1.05rem; line-height:1.55; font-weight:650}
@@ -115,8 +116,9 @@
     .state-number strong{display:block; font-size:1.65rem}
     .ballot{display:grid; gap:.75rem; margin-top:1rem}
     .ballot button{text-align:left; border-radius:1rem}
+    .ballot button.selected{background:var(--ink); color:var(--paper); outline:4px solid var(--gold)}
     .result-row{display:grid; grid-template-columns:1fr auto; gap:1rem; font-weight:850; margin-top:.65rem}
-    .event-feed{background:#111; color:#ffe7a8; border:3px solid var(--ink); border-radius:1rem; padding:1rem; min-height:150px;
+    .event-feed{background:#111; color:#ffe7a8; border:3px solid var(--ink); border-radius:1rem; padding:1rem; height:180px; overflow:auto;
       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; line-height:1.55}
     .party-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.2rem}
     .party{border:3px solid var(--ink); border-radius:1.2rem; padding:1.1rem; background:white; box-shadow:5px 5px 0 var(--ink)}
@@ -137,9 +139,21 @@
     .confetti{position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden}
     .confetti i{position:absolute; top:-20px; width:12px; height:18px; animation:fall 2.8s ease-in forwards}
     @keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.2}}
+    .passport{display:none; margin-top:1rem; background:linear-gradient(145deg,#164a8a,#0d2f57); color:white; border:4px solid var(--ink); border-radius:1.3rem; padding:1.2rem; box-shadow:6px 6px 0 var(--ink)}
+    .passport.show{display:block}
+    .passport .seal{font-size:2.6rem}
+    .passport strong{display:block; font-size:1.45rem; margin:.4rem 0}
+    .party button{margin-top:1rem}
+    .party.joined{outline:5px solid var(--gold)}
+    .terminal-form{display:flex; gap:.7rem; margin-top:1rem}
+    .terminal-form input{margin:0; background:#111; color:#b8ffb8; border-color:#b8ffb8}
+    .rank{font-weight:950; margin-top:.6rem}
+    @media (prefers-reduced-motion: reduce){
+      *,*:before,*:after{animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important}
+    }
     @media(max-width:900px){
-      nav{display:none}.hero,.decree,.guestbook,.state-grid{grid-template-columns:1fr}.grid,.party-grid{grid-template-columns:1fr}
-      .stats{grid-template-columns:repeat(2,1fr)}.portrait{min-height:470px}.section-head{display:block}
+      nav{display:flex; order:3; width:100%; overflow-x:auto; padding-bottom:.25rem}.topbar{flex-wrap:wrap}.hero,.decree,.guestbook,.state-grid{grid-template-columns:1fr}.grid,.party-grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}.portrait{min-height:470px}.face{width:min(245px,72vw)}.suit{width:min(360px,92vw)}.section-head{display:block}
     }
   </style>
 </head>
@@ -239,9 +253,9 @@
       </div>
 
       <div class="party-grid" aria-label="Parteien der Republik Bibi">
-        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">41 %</strong></article>
-        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">33 %</strong></article>
-        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">26 %</strong></article>
+        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">41 %</strong><br><button type="button" data-party="cook">Beitreten</button></article>
+        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">33 %</strong><br><button type="button" data-party="tekk">Beitreten</button></article>
+        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">26 %</strong><br><button type="button" data-party="rest">Beitreten</button></article>
       </div>
 
       <div class="state-grid" style="margin-top:1.4rem">
@@ -269,6 +283,7 @@
             <textarea id="law-proposal" maxlength="180" placeholder="z. B. Freitags gibt es amtlich Pommes." required></textarea>
             <button class="primary" type="submit">Staatsbürgerschaft beantragen</button>
           </form>
+          <div class="passport" id="passport" aria-live="polite"></div>
         </article>
       </div>
     </section>
@@ -282,7 +297,7 @@
         <div class="card pot-card">
           <div class="pot" id="pot" role="button" tabindex="0" aria-label="Kochpunkte sammeln">🍲<span class="steam" id="steam">〰️</span></div>
           <div class="score"><span id="score">0</span></div>
-          <p><strong>Kochpunkte</strong><br><span class="small">Ab 10 Punkten bist du offiziell Küchenpersonal.</span></p>
+          <p><strong>Kochpunkte</strong><br><span class="small">Alle 10 Punkte werden 100 Kochtaler für die Staatskasse.</span></p><p class="rank" id="pot-rank">Rang: hungriger Besucher</p>
           <button id="decree-button" class="gold" type="button">Neues Dekret</button>
         </div>
         <div class="card">
@@ -310,6 +325,10 @@
       <div class="terminal">
         <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
         <div id="terminal-output"></div><span class="cursor"></span>
+        <form class="terminal-form" id="terminal-form">
+          <input id="terminal-input" autocomplete="off" placeholder="Befehl eingeben: help" aria-label="Terminalbefehl">
+          <button class="gold" type="submit">Ausführen</button>
+        </form>
       </div>
       <div class="actions"><button id="terminal-button" class="blue" type="button">Nochmal booten</button></div>
     </section>
@@ -364,7 +383,8 @@
       burstConfetti(28);
     });
 
-    function burstConfetti(amount=70){
+    function burstConfetti(amount=45){
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const box = $('#confetti');
       const colors = ['#d63a2f','#164a8a','#f2b705','#1d7a4f','#ff8fab'];
       for(let i=0;i<amount;i++){
@@ -377,7 +397,7 @@
         setTimeout(()=>piece.remove(),3600);
       }
     }
-    $('#confetti-button').addEventListener('click',()=>burstConfetti(90));
+    $('#confetti-button').addEventListener('click',()=>burstConfetti(55));
 
     const decrees=[
       'Ab heute wird jede gute Idee mindestens einmal laut ausgesprochen, bevor sie wieder vergessen werden darf.',
@@ -396,14 +416,20 @@
       decreeIndex=(decreeIndex+1)%decrees.length;
       $('#decree-text').textContent=decrees[decreeIndex];
       $('#decree-number').textContent=String(decreeIndex+1).padStart(3,'0');
+      if(window.bibiEvent) window.bibiEvent(`Dekret Nr. ${String(decreeIndex+1).padStart(3,'0')} wurde erlassen und ins Staatsprotokoll aufgenommen.`,{approval:1,chaos:2});
     });
 
     let score=Number(localStorage.getItem('bibi-score')||0);
-    $('#score').textContent=score;
+    function renderRank(){
+      const rank=score>=50?'Großküchenrat':score>=25?'Suppenminister':score>=10?'Offizielles Küchenpersonal':'Hungriger Besucher';
+      $('#pot-rank').textContent='Rang: '+rank;
+    }
+    $('#score').textContent=score; renderRank();
     function addPoint(){
-      score++; localStorage.setItem('bibi-score',score); $('#score').textContent=score;
+      score++; localStorage.setItem('bibi-score',score); $('#score').textContent=score; renderRank();
+      if(score%10===0 && window.bibiTreasury) window.bibiTreasury(100);
       const steam=$('#steam'); steam.classList.remove('go'); void steam.offsetWidth; steam.classList.add('go');
-      if(score===10) burstConfetti(80);
+      if(score%10===0) burstConfetti(45);
     }
     $('#pot').addEventListener('click',addPoint);
     $('#pot').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();addPoint();}});
@@ -435,6 +461,24 @@
     $('#terminal-button').addEventListener('click',boot);
     boot();
 
+    $('#terminal-form').addEventListener('submit',event=>{
+      event.preventDefault();
+      const input=$('#terminal-input');
+      const command=input.value.trim().toLowerCase();
+      const output=$('#terminal-output');
+      const answers={
+        help:'Befehle: staat, dekret, hymne, till, rogue, wer-bin-ich',
+        staat:'Republik Bibi: konstitutionelle Demokratie, Hauptstadt Der heiße Topf.',
+        dekret:'Dekrete stehen im Ministerium weiter oben. Das Parlament meckert bereits.',
+        hymne:'Die Hymne ist über den Button im Hero auf Spotify verlinkt.',
+        till:'Till ist Bürger. Keine Sonderrechte. Er darf aber Konfetti beantragen.',
+        rogue:'Rogue ist kein Fehler. Es ist ein Feature mit Sonnenbrille.',
+        'wer-bin-ich':'Du bist Besucher der Republik Bibi. Mit Pass wirst du Bürger.'
+      };
+      output.textContent += `\n$ ${command}\n${answers[command]||'Unbekannter Befehl. Tippe help.'}\n`;
+      input.value='';
+    });
+
     const stateEvents=[
       'Das Parlament diskutiert, ob Konfetti als Währung anerkannt wird.',
       'Ein Bürger hat einen Stern gesehen und fordert sofort eine Hymne.',
@@ -453,25 +497,45 @@
       $('#mood-bar').style.width=mood+'%';
       $('#chaos-bar').style.width=chaos+'%';
     }
-    function nextEvent(){
-      const feed=$('#event-feed');
+    const feedEntries=[];
+    function addEvent(text,effects={}){
       const time=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
-      feed.innerHTML=`[${time}] ${stateEvents[eventIndex]}<br>`+feed.innerHTML;
-      eventIndex=(eventIndex+1)%stateEvents.length;
-      population+=Math.floor(Math.random()*9)-2;
-      treasury+=Math.floor(Math.random()*181)-70;
-      approval=Math.max(35,Math.min(94,approval+Math.floor(Math.random()*5)-2));
-      mood=Math.max(20,Math.min(98,mood+Math.floor(Math.random()*9)-4));
-      chaos=Math.max(15,Math.min(99,chaos+Math.floor(Math.random()*11)-5));
+      feedEntries.unshift(`[${time}] ${text}`);
+      $('#event-feed').innerHTML=feedEntries.slice(0,5).join('<br><br>');
+      population+=effects.population||0;
+      treasury+=effects.treasury||0;
+      approval=Math.max(35,Math.min(94,approval+(effects.approval||0)));
+      mood=Math.max(20,Math.min(98,mood+(effects.mood||0)));
+      chaos=Math.max(15,Math.min(99,chaos+(effects.chaos||0)));
       renderState();
     }
+    window.bibiEvent=addEvent;
+    window.bibiTreasury=(amount)=>addEvent(`${amount} Kochtaler aus dem Kochtopf wurden in die Staatskasse eingezahlt.`,{treasury:amount,mood:2});
+    let lastEvent=-1;
+    function nextEvent(){
+      let next;
+      do{ next=Math.floor(Math.random()*stateEvents.length); }while(next===lastEvent);
+      lastEvent=next;
+      addEvent(stateEvents[next],{
+        population:Math.floor(Math.random()*9)-2,
+        treasury:Math.floor(Math.random()*181)-70,
+        approval:Math.floor(Math.random()*5)-2,
+        mood:Math.floor(Math.random()*9)-4,
+        chaos:Math.floor(Math.random()*11)-5
+      });
+    }
     $('#event-button').addEventListener('click',nextEvent);
-    renderState(); nextEvent(); setInterval(nextEvent,9000);
+    renderState(); nextEvent(); setInterval(nextEvent,15000);
 
-    const voteBase={game:412,radio:286,map:198};
+    const voteBase={game:41,radio:28,map:19};
     const voteLabels={game:'Spiel',radio:'Bibi-Radio',map:'Republik-Karte'};
     let myVote=localStorage.getItem('bibi-republic-vote');
     function renderVotes(){
+      document.querySelectorAll('[data-vote]').forEach(button=>{
+        const selected=button.dataset.vote===myVote;
+        button.classList.toggle('selected',selected);
+        button.setAttribute('aria-pressed',selected?'true':'false');
+      });
       const votes={...voteBase};
       if(myVote) votes[myVote]++;
       const total=Object.values(votes).reduce((a,b)=>a+b,0);
@@ -485,22 +549,54 @@
       if(!button) return;
       myVote=button.dataset.vote;
       localStorage.setItem('bibi-republic-vote',myVote);
-      renderVotes(); burstConfetti(35);
+      renderVotes(); addEvent(`Eine Bürgerstimme für ${voteLabels[myVote]} wurde gezählt.`,{mood:1,approval:1}); burstConfetti(25);
     });
     renderVotes();
 
     let citizen=JSON.parse(localStorage.getItem('bibi-citizen')||'null');
     function renderCitizen(){
       if(!citizen) return;
-      $('#citizen-status').textContent=`Pass ausgestellt für ${citizen.name}. Gesetzesvorschlag eingereicht: „${citizen.law}“`;
+      $('#citizen-status').textContent='Dein Pass ist ausgestellt. Willkommen in der Republik Bibi.';
+      const passport=$('#passport');
+      passport.className='passport show';
+      passport.innerHTML='<span class="seal">🍳</span><div>REPUBLIK BIBI · BÜRGERPASS</div><strong></strong><div class="passport-number"></div><p class="passport-law"></p><div class="passport-date"></div>';
+      passport.querySelector('strong').textContent=citizen.name;
+      passport.querySelector('.passport-number').textContent='Passnummer: '+citizen.number;
+      passport.querySelector('.passport-law').textContent='Gesetzesvorschlag: „'+citizen.law+'“';
+      passport.querySelector('.passport-date').textContent='Ausgestellt am '+citizen.date;
     }
     $('#citizen-form').addEventListener('submit',event=>{
       event.preventDefault();
-      citizen={name:$('#citizen-name').value.trim(),law:$('#law-proposal').value.trim()};
+      const isNew=!citizen;
+      citizen={name:$('#citizen-name').value.trim(),law:$('#law-proposal').value.trim(),
+        number:citizen?.number||('BIBI-'+Math.floor(100000+Math.random()*900000)),
+        date:citizen?.date||new Intl.DateTimeFormat('de-DE').format(new Date())};
+      if(isNew) addEvent(`${citizen.name} ist der Republik Bibi beigetreten.`,{population:1,mood:2});
       localStorage.setItem('bibi-citizen',JSON.stringify(citizen));
-      event.target.reset(); renderCitizen(); burstConfetti(70);
+      event.target.reset(); renderCitizen(); burstConfetti(40);
     });
     renderCitizen();
+
+    const partyBase={cook:41,tekk:33,rest:26};
+    const partyNames={cook:'Kochpartei',tekk:'Hardtekk-Fraktion',rest:'Partei der Pause'};
+    let myParty=localStorage.getItem('bibi-party');
+    function renderParties(){
+      const values={...partyBase};
+      if(myParty) values[myParty]+=2;
+      Object.keys(values).forEach(key=>{ $('#party-'+key).textContent=values[key]+' %'; });
+      document.querySelectorAll('[data-party]').forEach(button=>{
+        const joined=button.dataset.party===myParty;
+        button.textContent=joined?'Mitglied ✓':'Beitreten';
+        button.closest('.party').classList.toggle('joined',joined);
+      });
+    }
+    document.querySelectorAll('[data-party]').forEach(button=>button.addEventListener('click',()=>{
+      myParty=button.dataset.party;
+      localStorage.setItem('bibi-party',myParty);
+      renderParties();
+      addEvent(`Ein Bürger ist der ${partyNames[myParty]} beigetreten.`,{mood:myParty==='rest'?3:1,chaos:myParty==='tekk'?4:-1});
+    }));
+    renderParties();
 
     const defaultEntries=[
       {name:'Bibi',message:'Willkommen in meiner kleinen Republik. Der Topf ist heiß, die Ideen sind es auch.'},
@@ -512,14 +608,14 @@
         `<article class="entry"><b></b><span></span></article>`
       ).join('');
       [...$('#entries').children].forEach((node,index)=>{
-        node.querySelector('b').textContent=entries[index].name;
+        node.querySelector('b').textContent=entries[index].name+(entries[index].date?' · '+entries[index].date:'');
         node.querySelector('span').textContent=entries[index].message;
       });
     }
     renderEntries();
     $('#guest-form').addEventListener('submit',event=>{
       event.preventDefault();
-      entries.unshift({name:$('#guest-name').value.trim(),message:$('#guest-message').value.trim()});
+      entries.unshift({name:$('#guest-name').value.trim(),message:$('#guest-message').value.trim(),date:new Intl.DateTimeFormat('de-DE').format(new Date())});
       localStorage.setItem('bibi-guestbook',JSON.stringify(entries.slice(0,20)));
       event.target.reset(); renderEntries(); burstConfetti(45);
     });
