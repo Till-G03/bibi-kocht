@@ -52,13 +52,14 @@ async function adjustState(db, { treasury = 0, approval = 0, mood = 0, chaos = 0
 }
 
 async function getState(db) {
-  const [state, citizens, votes, parties, guestbook, events] = await Promise.all([
+  const [state, citizens, votes, parties, guestbook, events, latestDecree] = await Promise.all([
     db.prepare('SELECT treasury,approval,mood,chaos FROM republic_state WHERE id=1').first(),
     db.prepare('SELECT name,law,passport_number,created_at FROM citizens ORDER BY created_at DESC LIMIT 20').all(),
     db.prepare('SELECT choice,COUNT(*) AS count FROM votes GROUP BY choice').all(),
     db.prepare('SELECT party,COUNT(*) AS count FROM party_members GROUP BY party').all(),
     db.prepare('SELECT name,message,created_at FROM guestbook ORDER BY id DESC LIMIT 30').all(),
-    db.prepare('SELECT kind,text,created_at FROM events ORDER BY id DESC LIMIT 30').all()
+    db.prepare('SELECT kind,text,created_at FROM events ORDER BY id DESC LIMIT 30').all(),
+    db.prepare('SELECT number,text,created_at FROM decrees ORDER BY number DESC LIMIT 1').first()
   ]);
 
   const citizenCount = await db.prepare('SELECT COUNT(*) AS count FROM citizens').first();
@@ -69,7 +70,8 @@ async function getState(db) {
     votes: Object.fromEntries(votes.results.map(row => [row.choice, row.count])),
     parties: Object.fromEntries(parties.results.map(row => [row.party, row.count])),
     guestbook: guestbook.results,
-    events: events.results
+    events: events.results,
+    latestDecree
   };
 }
 
@@ -154,19 +156,21 @@ export default {
       if (url.pathname === '/api/decree') {
         const text = clean(body.text, 220);
         if (text.length < 10 || containsLink(text)) return json(request, { error: 'Ungültiges Dekret' }, 400);
-        await addEvent(env.DB, 'decree', `Neues Dekret: ${text}`);
+        const inserted = await env.DB.prepare('INSERT INTO decrees(text) VALUES(?)').bind(text).run();
+        const decree = await env.DB.prepare('SELECT number,text,created_at FROM decrees WHERE number=?').bind(inserted.meta.last_row_id).first();
+        await addEvent(env.DB, 'decree', `Dekret Nr. ${String(decree.number).padStart(3,'0')}: ${text}`);
         await adjustState(env.DB, { approval: 0, chaos: 1 });
-        return json(request, { state: await getState(env.DB) }, 201);
+        return json(request, { decree, state: await getState(env.DB) }, 201);
       }
 
       if (url.pathname === '/api/pot') {
         const recent = await env.DB.prepare(`
           SELECT COUNT(*) AS count FROM events
-          WHERE kind='pot' AND text LIKE ? AND created_at >= datetime('now','-1 minute')
-        `).bind(`%${body.deviceId.slice(0, 8)}%`).first();
-        if (recent.count >= 5) return json(request, { error: 'Der Topf muss kurz abkühlen.' }, 429);
+          WHERE kind='pot' AND created_at >= datetime('now','-1 minute')
+        `).first();
+        if (recent.count >= 20) return json(request, { error: 'Der Topf muss kurz abkühlen.' }, 429);
         await adjustState(env.DB, { treasury: 100, mood: 1 });
-        await addEvent(env.DB, 'pot', `100 Kochtaler wurden in die Staatskasse eingezahlt. (${body.deviceId.slice(0, 8)})`);
+        await addEvent(env.DB, 'pot', '100 Kochtaler wurden in die Staatskasse eingezahlt.');
         return json(request, { state: await getState(env.DB) });
       }
 

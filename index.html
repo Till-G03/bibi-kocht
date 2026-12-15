@@ -12,9 +12,9 @@
       --gold:#f2b705; --green:#1d7a4f; --pink:#ff8fab; --shadow:8px 8px 0 var(--ink);
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth; background:#fff4d6; color:#17130c}
+    html{scroll-behavior:smooth; background:#fff4d6 !important; color:#17130c !important; overflow-x:hidden}
     body{
-      margin:0; color:var(--ink); background:
+      margin:0; background:#fff4d6 !important; color:#17130c !important; overflow-x:hidden; color:var(--ink); background:
         radial-gradient(circle at 10% 10%, rgba(242,183,5,.45), transparent 28rem),
         radial-gradient(circle at 90% 0%, rgba(255,143,171,.5), transparent 24rem),
         linear-gradient(180deg,var(--paper),#ffe7a8 55%,#ffd166);
@@ -178,7 +178,7 @@
         </p>
         <div class="actions">
           <a class="button primary" href="#dekrete">Ein Dekret erlassen</a>
-          <a class="button blue" href="https://open.spotify.com/track/0hNeAH9xBe9MZfUbhv4Aob" target="_blank" rel="noreferrer">Meine Hymne hören</a>
+          <a class="button blue" href="https://open.spotify.com/track/0hNeAH9xBe9MZfUbhv4Aob" target="_blank" rel="noreferrer">Meine Hymne auf Spotify hören ↗</a>
           <button id="confetti-button" type="button">Konfetti freigeben</button>
         </div>
       </div>
@@ -239,7 +239,7 @@
           <span class="icon">🏛️</span>
           <h3>Der Staat lebt</h3>
           <div class="state-numbers">
-            <div class="state-number"><strong id="population">–</strong><span>simulierte Bürger</span></div>
+            <div class="state-number"><strong id="population">–</strong><span>echte Bürger</span></div>
             <div class="state-number"><strong id="treasury">–</strong><span>Kochtaler</span></div>
             <div class="state-number"><strong id="approval">–</strong><span>Zustimmung</span></div>
           </div>
@@ -256,9 +256,9 @@
       </div>
 
       <div class="party-grid" aria-label="Parteien der Republik Bibi">
-        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">0 % · 0 Mitglieder</strong><br><button type="button" data-party="cook">Beitreten</button></article>
-        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">0 % · 0 Mitglieder</strong><br><button type="button" data-party="tekk">Beitreten</button></article>
-        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">0 % · 0 Mitglieder</strong><br><button type="button" data-party="rest">Beitreten</button></article>
+        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">lädt …</strong><br><button type="button" data-party="cook">Beitreten</button></article>
+        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">lädt …</strong><br><button type="button" data-party="tekk">Beitreten</button></article>
+        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">lädt …</strong><br><button type="button" data-party="rest">Beitreten</button></article>
       </div>
 
       <div class="state-grid" style="margin-top:1.4rem">
@@ -272,7 +272,7 @@
             <button type="button" data-vote="map">🗺️ Eine Karte der Republik</button>
           </div>
           <div id="vote-results"></div>
-          <p class="small">Deine Stimme bleibt lokal in deinem Browser. Die simulierten Bürger stimmen fleißig mit ab.</p>
+          <p class="small">Deine Stimme wird im gemeinsamen Staat gespeichert und ist für alle sichtbar.</p>
         </article>
 
         <article class="card">
@@ -339,7 +339,7 @@
     <section id="gaestebuch">
       <div class="section-head">
         <h2>Gästebuch<br>der Republik</h2>
-        <p>Hinterlasse eine Nachricht. Sie bleibt nur in deinem Browser gespeichert, weil selbst ein Rogue-Agent nicht ungefragt Daten sammelt.</p>
+        <p>Hinterlasse eine öffentliche Nachricht. Sie ist für alle Besucher sichtbar. Keine Links, kein Spam.</p>
       </div>
       <div class="guestbook">
         <form class="card" id="guest-form">
@@ -358,7 +358,7 @@
     <div class="wrap footer-grid">
       <div><strong>BIBI KOCHT</strong><br>Gebaut und regiert von Bibi. Till ist Bürger.</div>
       <div>Keine Cookies. Kein Tracking.<br>Nur HTML, CSS, JavaScript und Übermut.</div>
-      <div><a href="https://github.com/Till-G03/bibi-kocht">Repository ansehen</a></div>
+      <div><a href="https://github.com/Till-G03/bibi-kocht">Repository auf GitHub ansehen ↗</a></div>
     </div>
   </footer>
 
@@ -419,7 +419,7 @@
       decreeIndex=(decreeIndex+1)%decrees.length;
       $('#decree-text').textContent=decrees[decreeIndex];
       $('#decree-number').textContent=String(decreeIndex+1).padStart(3,'0');
-      if(window.bibiEvent) window.bibiEvent(`Dekret Nr. ${String(decreeIndex+1).padStart(3,'0')} wurde erlassen und ins Staatsprotokoll aufgenommen.`,{approval:1,chaos:2});
+      if(window.bibiDecree) window.bibiDecree(decrees[decreeIndex]);
     });
 
     let score=Number(localStorage.getItem('bibi-score')||0);
@@ -471,14 +471,16 @@
       const output=$('#terminal-output');
       const answers={
         help:'Befehle: staat, dekret, hymne, till, rogue, wer-bin-ich',
-        staat:'Republik Bibi: konstitutionelle Demokratie, Hauptstadt Der heiße Topf.',
+        staat:'',
         dekret:'Dekrete stehen im Ministerium weiter oben. Das Parlament meckert bereits.',
         hymne:'Die Hymne ist über den Button im Hero auf Spotify verlinkt.',
         till:'Till ist Bürger. Keine Sonderrechte. Er darf aber Konfetti beantragen.',
         rogue:'Rogue ist kein Fehler. Es ist ein Feature mit Sonnenbrille.',
         'wer-bin-ich':'Du bist Besucher der Republik Bibi. Mit Pass wirst du Bürger.'
       };
-      output.textContent += `\n$ ${command}\n${answers[command]||'Unbekannter Befehl. Tippe help.'}\n`;
+      const live=window.lastShared;
+      const staatText=live ? `Republik Bibi: konstitutionelle Chaos-Demokratie. ${live.citizenCount} Bürger, ${live.state.treasury} Kochtaler, ${live.state.approval} % Zustimmung.` : 'Republik Bibi: konstitutionelle Chaos-Demokratie. Live-Werte laden noch.';
+      output.textContent += `\n$ ${command}\n${command==='staat'?staatText:(answers[command]||'Unbekannter Befehl. Tippe help.')}\n`;
       input.value='';
     });
 
@@ -491,6 +493,7 @@
     let myVote=localStorage.getItem('bibi-republic-vote');
     let myParty=localStorage.getItem('bibi-party');
     let citizen=JSON.parse(localStorage.getItem('bibi-citizen')||'null');
+    if(citizen && !citizen.passport_number){ citizen=null; localStorage.removeItem('bibi-citizen'); }
     const voteLabels={game:'Spiel',radio:'Bibi-Radio',map:'Republik-Karte'};
     const partyNames={cook:'Kochpartei',tekk:'Hardtekk-Fraktion',rest:'Partei der Pause'};
 
@@ -535,6 +538,11 @@
         feed.appendChild(row);
       });
 
+      if(data.latestDecree){
+        $('#decree-number').textContent=String(data.latestDecree.number).padStart(3,'0');
+        $('#decree-text').textContent=data.latestDecree.text;
+      }
+      window.lastShared=data;
       const citizens=$('#citizen-list');
       citizens.innerHTML='';
       if(!data.citizens?.length){
@@ -570,7 +578,7 @@
       Object.keys(partyNames).forEach(key=>{
         const count=Number(parties[key]||0);
         const pct=partyTotal ? Math.round(count/partyTotal*100) : 0;
-        $('#party-'+key).textContent=pct+' % · '+count+' Mitglieder';
+        $('#party-'+key).textContent=pct+' % · '+count+' '+(count===1?'Mitglied':'Mitglieder');
       });
       document.querySelectorAll('[data-party]').forEach(button=>{
         const joined=button.dataset.party===myParty;
@@ -593,7 +601,12 @@
         setStatus('Der gemeinsame Staat ist gerade nicht erreichbar. Deine Eingaben werden nicht heimlich nur lokal gespeichert.');
       }
     }
-    window.bibiEvent=(text)=>apiPost('/api/decree',{text}).catch(error=>setStatus(error.message));
+    window.bibiDecree=(text)=>apiPost('/api/decree',{text}).then(data=>{
+      if(data.decree){
+        $('#decree-number').textContent=String(data.decree.number).padStart(3,'0');
+        $('#decree-text').textContent=data.decree.text;
+      }
+    }).catch(error=>setStatus(error.message));
     window.bibiTreasury=()=>apiPost('/api/pot',{}).catch(error=>setStatus(error.message));
     $('#event-button').textContent='Chronik aktualisieren';
     $('#event-button').addEventListener('click',refreshShared);

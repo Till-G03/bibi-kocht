@@ -38,3 +38,8 @@ CREATE TABLE IF NOT EXISTS republic_state (
 INSERT OR IGNORE INTO republic_state(id) VALUES(1);
 CREATE INDEX IF NOT EXISTS idx_guestbook_created ON guestbook(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_created ON events(created_at DESC);
+CREATE TABLE IF NOT EXISTS decrees (
+  number INTEGER PRIMARY KEY AUTOINCREMENT,
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
