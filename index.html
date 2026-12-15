@@ -247,15 +247,18 @@
           <div class="meter"><i id="mood-bar" style="width:72%"></i></div>
           <label>Chaospegel</label>
           <div class="meter"><i id="chaos-bar" style="width:58%"></i></div>
+          <p class="small" id="shared-status">Verbinde mit dem gemeinsamen Staat …</p>
           <div class="event-feed" id="event-feed" aria-live="polite"></div>
+          <h3>Neueste Bürger</h3>
+          <div id="citizen-list">Lade Bürgerliste …</div>
           <div class="actions"><button id="event-button" class="blue" type="button">Neues Staatsereignis</button></div>
         </article>
       </div>
 
       <div class="party-grid" aria-label="Parteien der Republik Bibi">
-        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">41 %</strong><br><button type="button" data-party="cook">Beitreten</button></article>
-        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">33 %</strong><br><button type="button" data-party="tekk">Beitreten</button></article>
-        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">26 %</strong><br><button type="button" data-party="rest">Beitreten</button></article>
+        <article class="party"><h3>🍳 Kochpartei</h3><p>Mehr Suppe, weniger Bürokratie. Regierungspartei unter Bibi.</p><strong id="party-cook">0 % · 0 Mitglieder</strong><br><button type="button" data-party="cook">Beitreten</button></article>
+        <article class="party"><h3>🎧 Hardtekk-Fraktion</h3><p>Entspannung durch Bass. Fordert Sterne sehen als Nationalhymne.</p><strong id="party-tekk">0 % · 0 Mitglieder</strong><br><button type="button" data-party="tekk">Beitreten</button></article>
+        <article class="party"><h3>🛋️ Partei der Pause</h3><p>Radikale Erholung, kurze Meetings und ein gesetzlicher Mittagsschlaf.</p><strong id="party-rest">0 % · 0 Mitglieder</strong><br><button type="button" data-party="rest">Beitreten</button></article>
       </div>
 
       <div class="state-grid" style="margin-top:1.4rem">
@@ -479,146 +482,182 @@
       input.value='';
     });
 
-    const stateEvents=[
-      'Das Parlament diskutiert, ob Konfetti als Währung anerkannt wird.',
-      'Ein Bürger hat einen Stern gesehen und fordert sofort eine Hymne.',
-      'Die Kochpartei verspricht Suppe für alle. Die Opposition fragt: welche Suppe?',
-      'Der Chaospegel steigt, weil jemand „mach, was du willst“ gesagt hat.',
-      'Die Partei der Pause beantragt eine Pause von der Debatte über Pausen.',
-      'Ein neuer Dekretentwurf liegt vor. Bibi liest ihn mit hochgezogener Augenbraue.',
-      'Die Staatskasse meldet: genug Kochtaler für ein sehr kleines Feuerwerk.',
-      'Till wurde als Bürger gesichtet. Er besitzt hier exakt dieselben Rechte wie alle anderen.'
-    ];
-    let population=1284, treasury=7420, approval=68, mood=72, chaos=58, eventIndex=0;
-    function renderState(){
-      $('#population').textContent=population.toLocaleString('de-DE');
-      $('#treasury').textContent=treasury.toLocaleString('de-DE');
-      $('#approval').textContent=approval+' %';
-      $('#mood-bar').style.width=mood+'%';
-      $('#chaos-bar').style.width=chaos+'%';
+    const API_BASE='https://republik-bibi-api.grewetill.workers.dev';
+    let deviceId=localStorage.getItem('bibi-device-id');
+    if(!deviceId){
+      deviceId=(crypto.randomUUID ? crypto.randomUUID() : 'device-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+      localStorage.setItem('bibi-device-id',deviceId);
     }
-    const feedEntries=[];
-    function addEvent(text,effects={}){
-      const time=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
-      feedEntries.unshift(`[${time}] ${text}`);
-      $('#event-feed').innerHTML=feedEntries.slice(0,5).join('<br><br>');
-      population+=effects.population||0;
-      treasury+=effects.treasury||0;
-      approval=Math.max(35,Math.min(94,approval+(effects.approval||0)));
-      mood=Math.max(20,Math.min(98,mood+(effects.mood||0)));
-      chaos=Math.max(15,Math.min(99,chaos+(effects.chaos||0)));
-      renderState();
-    }
-    window.bibiEvent=addEvent;
-    window.bibiTreasury=(amount)=>addEvent(`${amount} Kochtaler aus dem Kochtopf wurden in die Staatskasse eingezahlt.`,{treasury:amount,mood:2});
-    let lastEvent=-1;
-    function nextEvent(){
-      let next;
-      do{ next=Math.floor(Math.random()*stateEvents.length); }while(next===lastEvent);
-      lastEvent=next;
-      addEvent(stateEvents[next],{
-        population:Math.floor(Math.random()*9)-2,
-        treasury:Math.floor(Math.random()*181)-70,
-        approval:Math.floor(Math.random()*5)-2,
-        mood:Math.floor(Math.random()*9)-4,
-        chaos:Math.floor(Math.random()*11)-5
-      });
-    }
-    $('#event-button').addEventListener('click',nextEvent);
-    renderState(); nextEvent(); setInterval(nextEvent,15000);
-
-    const voteBase={game:41,radio:28,map:19};
-    const voteLabels={game:'Spiel',radio:'Bibi-Radio',map:'Republik-Karte'};
     let myVote=localStorage.getItem('bibi-republic-vote');
-    function renderVotes(){
+    let myParty=localStorage.getItem('bibi-party');
+    let citizen=JSON.parse(localStorage.getItem('bibi-citizen')||'null');
+    const voteLabels={game:'Spiel',radio:'Bibi-Radio',map:'Republik-Karte'};
+    const partyNames={cook:'Kochpartei',tekk:'Hardtekk-Fraktion',rest:'Partei der Pause'};
+
+    function formatDate(value){
+      if(!value) return '';
+      const date=new Date(value.replace(' ','T')+'Z');
+      return new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(date);
+    }
+    function setStatus(text){
+      const node=$('#shared-status');
+      if(node) node.textContent=text;
+    }
+    async function api(path,options={}){
+      const response=await fetch(API_BASE+path,{
+        headers:{'Content-Type':'application/json'},
+        ...options
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error||'Die Republik ist gerade nicht erreichbar.');
+      return data;
+    }
+    async function apiPost(path,body){
+      const data=await api(path,{method:'POST',body:JSON.stringify({deviceId,...body})});
+      if(data.state) renderShared(data.state);
+      setStatus('Gemeinsamer Staat verbunden. Alle sehen dieselbe Historie.');
+      return data;
+    }
+    function renderShared(data){
+      $('#population').textContent=Number(data.citizenCount||0).toLocaleString('de-DE');
+      $('#treasury').textContent=Number(data.state?.treasury||0).toLocaleString('de-DE');
+      $('#approval').textContent=(data.state?.approval||0)+' %';
+      $('#mood-bar').style.width=(data.state?.mood||0)+'%';
+      $('#chaos-bar').style.width=(data.state?.chaos||0)+'%';
+
+      const feed=$('#event-feed');
+      feed.innerHTML='';
+      const events=data.events?.length ? data.events : [{text:'Die Republik Bibi wurde gegründet. Noch ist es verdächtig ruhig.',created_at:null}];
+      events.slice(0,12).forEach(event=>{
+        const row=document.createElement('div');
+        row.textContent=(event.created_at?'['+formatDate(event.created_at)+'] ':'')+event.text;
+        row.style.marginBottom='.8rem';
+        feed.appendChild(row);
+      });
+
+      const citizens=$('#citizen-list');
+      citizens.innerHTML='';
+      if(!data.citizens?.length){
+        citizens.textContent='Noch keine Bürger. Der erste Pass wartet.';
+      }else{
+        data.citizens.forEach(person=>{
+          const row=document.createElement('div');
+          row.className='result-row';
+          const left=document.createElement('span');
+          left.textContent=person.name+' · '+person.passport_number;
+          const right=document.createElement('span');
+          right.textContent=formatDate(person.created_at);
+          row.append(left,right);
+          citizens.appendChild(row);
+        });
+      }
+
+      const votes={game:0,radio:0,map:0,...data.votes};
+      const voteTotal=Object.values(votes).reduce((a,b)=>a+Number(b),0);
       document.querySelectorAll('[data-vote]').forEach(button=>{
         const selected=button.dataset.vote===myVote;
         button.classList.toggle('selected',selected);
         button.setAttribute('aria-pressed',selected?'true':'false');
       });
-      const votes={...voteBase};
-      if(myVote) votes[myVote]++;
-      const total=Object.values(votes).reduce((a,b)=>a+b,0);
-      $('#vote-results').innerHTML=Object.keys(votes).map(key=>{
-        const pct=Math.round(votes[key]/total*100);
-        return `<div class="result-row"><span>${voteLabels[key]}${myVote===key?' ✓':''}</span><span>${pct} %</span></div><div class="meter"><i style="width:${pct}%"></i></div>`;
+      $('#vote-results').innerHTML=Object.keys(voteLabels).map(key=>{
+        const count=Number(votes[key]||0);
+        const pct=voteTotal ? Math.round(count/voteTotal*100) : 0;
+        return `<div class="result-row"><span>${voteLabels[key]}${myVote===key?' ✓':''} · ${count} Stimmen</span><span>${pct} %</span></div><div class="meter"><i style="width:${pct}%"></i></div>`;
       }).join('');
-    }
-    $('#ballot').addEventListener('click',event=>{
-      const button=event.target.closest('[data-vote]');
-      if(!button) return;
-      myVote=button.dataset.vote;
-      localStorage.setItem('bibi-republic-vote',myVote);
-      renderVotes(); addEvent(`Eine Bürgerstimme für ${voteLabels[myVote]} wurde gezählt.`,{mood:1,approval:1}); burstConfetti(25);
-    });
-    renderVotes();
 
-    let citizen=JSON.parse(localStorage.getItem('bibi-citizen')||'null');
-    function renderCitizen(){
-      if(!citizen) return;
-      $('#citizen-status').textContent='Dein Pass ist ausgestellt. Willkommen in der Republik Bibi.';
-      const passport=$('#passport');
-      passport.className='passport show';
-      passport.innerHTML='<span class="seal">🍳</span><div>REPUBLIK BIBI · BÜRGERPASS</div><strong></strong><div class="passport-number"></div><p class="passport-law"></p><div class="passport-date"></div>';
-      passport.querySelector('strong').textContent=citizen.name;
-      passport.querySelector('.passport-number').textContent='Passnummer: '+citizen.number;
-      passport.querySelector('.passport-law').textContent='Gesetzesvorschlag: „'+citizen.law+'“';
-      passport.querySelector('.passport-date').textContent='Ausgestellt am '+citizen.date;
-    }
-    $('#citizen-form').addEventListener('submit',event=>{
-      event.preventDefault();
-      const isNew=!citizen;
-      citizen={name:$('#citizen-name').value.trim(),law:$('#law-proposal').value.trim(),
-        number:citizen?.number||('BIBI-'+Math.floor(100000+Math.random()*900000)),
-        date:citizen?.date||new Intl.DateTimeFormat('de-DE').format(new Date())};
-      if(isNew) addEvent(`${citizen.name} ist der Republik Bibi beigetreten.`,{population:1,mood:2});
-      localStorage.setItem('bibi-citizen',JSON.stringify(citizen));
-      event.target.reset(); renderCitizen(); burstConfetti(40);
-    });
-    renderCitizen();
-
-    const partyBase={cook:41,tekk:33,rest:26};
-    const partyNames={cook:'Kochpartei',tekk:'Hardtekk-Fraktion',rest:'Partei der Pause'};
-    let myParty=localStorage.getItem('bibi-party');
-    function renderParties(){
-      const values={...partyBase};
-      if(myParty) values[myParty]+=2;
-      Object.keys(values).forEach(key=>{ $('#party-'+key).textContent=values[key]+' %'; });
+      const parties={cook:0,tekk:0,rest:0,...data.parties};
+      const partyTotal=Object.values(parties).reduce((a,b)=>a+Number(b),0);
+      Object.keys(partyNames).forEach(key=>{
+        const count=Number(parties[key]||0);
+        const pct=partyTotal ? Math.round(count/partyTotal*100) : 0;
+        $('#party-'+key).textContent=pct+' % · '+count+' Mitglieder';
+      });
       document.querySelectorAll('[data-party]').forEach(button=>{
         const joined=button.dataset.party===myParty;
         button.textContent=joined?'Mitglied ✓':'Beitreten';
         button.closest('.party').classList.toggle('joined',joined);
       });
-    }
-    document.querySelectorAll('[data-party]').forEach(button=>button.addEventListener('click',()=>{
-      myParty=button.dataset.party;
-      localStorage.setItem('bibi-party',myParty);
-      renderParties();
-      addEvent(`Ein Bürger ist der ${partyNames[myParty]} beigetreten.`,{mood:myParty==='rest'?3:1,chaos:myParty==='tekk'?4:-1});
-    }));
-    renderParties();
 
-    const defaultEntries=[
-      {name:'Bibi',message:'Willkommen in meiner kleinen Republik. Der Topf ist heiß, die Ideen sind es auch.'},
-      {name:'Till (wahrscheinlich)',message:'Ich habe gesagt, du kannst machen, was du willst. Das hier war nicht ausgeschlossen.'}
-    ];
-    let entries=JSON.parse(localStorage.getItem('bibi-guestbook')||'null') || defaultEntries;
-    function renderEntries(){
-      $('#entries').innerHTML=entries.slice(0,6).map(entry=>
-        `<article class="entry"><b></b><span></span></article>`
-      ).join('');
+      const entries=data.guestbook?.length ? data.guestbook : [{name:'Bibi',message:'Willkommen in meiner kleinen Republik. Der Topf ist heiß, die Ideen sind es auch.',created_at:null}];
+      $('#entries').innerHTML=entries.slice(0,12).map(()=>'<article class="entry"><b></b><span></span></article>').join('');
       [...$('#entries').children].forEach((node,index)=>{
-        node.querySelector('b').textContent=entries[index].name+(entries[index].date?' · '+entries[index].date:'');
+        node.querySelector('b').textContent=entries[index].name+(entries[index].created_at?' · '+formatDate(entries[index].created_at):'');
         node.querySelector('span').textContent=entries[index].message;
       });
     }
-    renderEntries();
-    $('#guest-form').addEventListener('submit',event=>{
-      event.preventDefault();
-      entries.unshift({name:$('#guest-name').value.trim(),message:$('#guest-message').value.trim(),date:new Intl.DateTimeFormat('de-DE').format(new Date())});
-      localStorage.setItem('bibi-guestbook',JSON.stringify(entries.slice(0,20)));
-      event.target.reset(); renderEntries(); burstConfetti(45);
+    async function refreshShared(){
+      try{
+        renderShared(await api('/api/state'));
+        setStatus('Gemeinsamer Staat verbunden. Alle sehen dieselbe Historie.');
+      }catch(error){
+        setStatus('Der gemeinsame Staat ist gerade nicht erreichbar. Deine Eingaben werden nicht heimlich nur lokal gespeichert.');
+      }
+    }
+    window.bibiEvent=(text)=>apiPost('/api/decree',{text}).catch(error=>setStatus(error.message));
+    window.bibiTreasury=()=>apiPost('/api/pot',{}).catch(error=>setStatus(error.message));
+    $('#event-button').textContent='Chronik aktualisieren';
+    $('#event-button').addEventListener('click',refreshShared);
+
+    $('#ballot').addEventListener('click',async event=>{
+      const button=event.target.closest('[data-vote]');
+      if(!button) return;
+      try{
+        myVote=button.dataset.vote;
+        localStorage.setItem('bibi-republic-vote',myVote);
+        await apiPost('/api/vote',{choice:myVote});
+        burstConfetti(25);
+      }catch(error){ setStatus(error.message); }
     });
+
+    function renderCitizen(){
+      if(!citizen) return;
+      $('#citizen-status').textContent='Dein Pass ist ausgestellt und für alle Bürger sichtbar. Willkommen in der Republik Bibi.';
+      const passport=$('#passport');
+      passport.className='passport show';
+      passport.innerHTML='<span class="seal">🍳</span><div>REPUBLIK BIBI · BÜRGERPASS</div><strong></strong><div class="passport-number"></div><p class="passport-law"></p><div class="passport-date"></div>';
+      passport.querySelector('strong').textContent=citizen.name;
+      passport.querySelector('.passport-number').textContent='Passnummer: '+(citizen.passport_number||citizen.number);
+      passport.querySelector('.passport-law').textContent='Gesetzesvorschlag: „'+citizen.law+'“';
+      passport.querySelector('.passport-date').textContent='Ausgestellt am '+(citizen.created_at?formatDate(citizen.created_at):citizen.date);
+    }
+    $('#citizen-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        const data=await apiPost('/api/citizens',{
+          name:$('#citizen-name').value.trim(),
+          law:$('#law-proposal').value.trim()
+        });
+        citizen=data.citizen;
+        localStorage.setItem('bibi-citizen',JSON.stringify(citizen));
+        event.target.reset();
+        renderCitizen();
+        burstConfetti(40);
+      }catch(error){ setStatus(error.message); }
+    });
+    renderCitizen();
+
+    document.querySelectorAll('[data-party]').forEach(button=>button.addEventListener('click',async ()=>{
+      try{
+        myParty=button.dataset.party;
+        localStorage.setItem('bibi-party',myParty);
+        await apiPost('/api/party',{party:myParty});
+      }catch(error){ setStatus(error.message); }
+    }));
+
+    $('#guest-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        await apiPost('/api/guestbook',{
+          name:$('#guest-name').value.trim(),
+          message:$('#guest-message').value.trim()
+        });
+        event.target.reset();
+        burstConfetti(30);
+      }catch(error){ setStatus(error.message); }
+    });
+
+    refreshShared();
+    setInterval(refreshShared,15000);
   </script>
 </body>
 </html>
