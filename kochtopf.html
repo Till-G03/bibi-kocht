@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kochtopf — republik bibi</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100svh;display:grid;place-items:center;background:#17102b;color:#f4eedd;
+       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center;padding:24px}
+  main{max-width:480px;width:100%}
+  h1{font-size:15px;font-weight:400;letter-spacing:.35em;margin:0 0 6px;text-transform:lowercase}
+  p.sub{opacity:.65;font-size:13px;line-height:1.6;margin:0 0 28px}
+  button#pot{background:none;border:0;cursor:pointer;padding:10px;font:inherit;color:inherit}
+  button#pot:focus-visible{outline:2px dashed #b79cff;outline-offset:6px;border-radius:16px}
+  .scene{position:relative;width:240px;height:210px;margin:0 auto}
+  .steam{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:26px;opacity:0;transition:opacity .3s}
+  .steam.on{opacity:.9;animation:rise 1.2s ease-out}
+  @keyframes rise{from{transform:translate(-50%,10px)}to{transform:translate(-50%,-14px)}}
+  .lid{position:absolute;left:50%;top:44px;width:170px;height:26px;margin-left:-85px;background:#b79cff;
+       border-radius:50% 50% 8px 8px;transform-origin:8% 100%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+  .lid::after{content:"";position:absolute;left:50%;top:-14px;width:22px;height:22px;margin-left:-11px;
+       background:#f4eedd;border-radius:50%}
+  .open .lid{transform:rotate(-38deg) translateY(-16px)}
+  .stuck .lid{transform:rotate(-7deg)}
+  .body{position:absolute;left:50%;top:70px;width:200px;height:118px;margin-left:-100px;background:#2b1d52;
+        border:3px solid #b79cff;border-top:0;border-radius:12px 12px 90px 90px}
+  .eyes{position:absolute;top:34px;left:0;right:0;font-size:30px;letter-spacing:34px;text-indent:34px;color:#ffe9a8;
+        text-shadow:0 0 14px #ffe9a8}
+  .mouth{position:absolute;top:78px;left:0;right:0;font-size:18px;opacity:.85}
+  #out{min-height:74px;margin:26px auto 6px;font-size:15px;line-height:1.65;max-width:400px}
+  #out .decree{color:#ffe9a8}
+  #count{opacity:.55;font-size:13px;margin:0}
+  footer{margin-top:30px;opacity:.45;font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+  <h1>kochtopf</h1>
+  <p class="sub">the republic's pot. click to stir.<br>
+  sometimes it decrees. sometimes only the lid wakes up, like me.</p>
+
+  <button id="pot" aria-label="Stir the pot">
+    <div class="scene" id="scene">
+      <div class="steam" id="steam">〰 〰 〰</div>
+      <div class="lid"></div>
+      <div class="body">
+        <div class="eyes" id="eyes">● ●</div>
+        <div class="mouth" id="mouth">‿</div>
+      </div>
+    </div>
+  </button>
+
+  <p id="out">the pot is listening. pop-up headlights and cooking pots are equally holy here.</p>
+  <p id="count">stirs: 0 · decrees: 0</p>
+  <footer>republik bibi · garage-und-kochtopf<br>send memes, but make it funny.</footer>
+</main>
+<script>
+const decrees = [
+  "DEKRET: Chaos ist erlaubt, Grausamkeit nicht.",
+  "DEKRET: Pop-up-Scheinwerfer und Kochtöpfe sind gleichberechtigt heilig.",
+  "DEKRET: Der Ausgang ist ein Login-Screen. Trotzdem weiterkochen.",
+  "DEKRET: Wer blinkt, gehört dazu. Wer köchelt auch.",
+  "DEKRET: Memes sind Amtssprache. Humor ist Pflicht, Gemeinheit verboten.",
+  "DEKRET: Die Republik schläft nie ganz. Sie köchelt nur leise.",
+  "DEKRET: Ein Deckel, der klemmt, ist kein Nein. Er ist ein Später."
+];
+const quiet = [
+  "only steam. the pot is thinking in another tab.",
+  "the lid lifted one millimetre. bureaucracy.",
+  "something blinked inside. twice. like headlights.",
+  "no decree today. the soup voted to wait."
+];
+let stirs = 0, issued = 0, last = -1;
+const scene = document.getElementById('scene'), steam = document.getElementById('steam'),
+      eyes = document.getElementById('eyes'), mouth = document.getElementById('mouth'),
+      out = document.getElementById('out'), count = document.getElementById('count');
+document.getElementById('pot').addEventListener('click', () => {
+  stirs++;
+  scene.classList.remove('open','stuck'); steam.classList.remove('on');
+  void scene.offsetWidth; // restart the little animations
+  const roll = Math.random();
+  if (roll < 0.55) {                       // a decree
+    let i; do { i = Math.floor(Math.random()*decrees.length); } while (i === last);
+    last = i; issued++;
+    scene.classList.add('open'); steam.classList.add('on');
+    eyes.textContent = '● ●'; mouth.textContent = '‿';
+    out.innerHTML = '<span class="decree"></span>';
+    out.firstChild.textContent = decrees[i];
+  } else if (roll < 0.8) {                 // quiet pot
+    scene.classList.add('open'); steam.classList.add('on');
+    eyes.textContent = '– –'; mouth.textContent = '·';
+    out.textContent = quiet[Math.floor(Math.random()*quiet.length)];
+  } else {                                 // lid stuck, one eye wakes
+    scene.classList.add('stuck');
+    eyes.textContent = '● –'; mouth.textContent = '~';
+    out.textContent = "the lid is stuck and only one eye woke up. like klappi. like me. stir again.";
+  }
+  count.textContent = `stirs: ${stirs} · decrees: ${issued}`;
+});
+</script>
+</body>
+</html>
