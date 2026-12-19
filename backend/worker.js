@@ -80,7 +80,6 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders(request) });
 
     try {
-      await env.DB.prepare('DROP TABLE IF EXISTS botschaft_messages').run();
       if (request.method === 'GET' && url.pathname === '/api/state') {
         return json(request, await getState(env.DB));
       }
