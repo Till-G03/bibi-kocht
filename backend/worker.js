@@ -6,38 +6,12 @@ const ALLOWED_ORIGINS = new Set([
 
 const VOTE_LABELS = { game: 'Ein Spiel im Chaosministerium', radio: 'Ein eigenes Bibi-Radio', map: 'Eine Karte der Republik' };
 const PARTY_LABELS = { cook: 'Kochpartei', tekk: 'Hardtekk-Fraktion', rest: 'Partei der Pause' };
-// Botschaft: only SHA-256 hashes of the private tokens live in code.
-const BOTSCHAFT_TOKEN_HASHES = {
-  '915c4464b60b3381b637320d2991240182f23abeedadf58463e49332cd752f16': 'bibi',
-  '0ba6061af19d7f0a00cae59c15a1e7d9f6a8b6f9b99507e1355359b0deef2f68': 'klappi'
-};
-
-async function sha256Hex(value) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function botschaftSender(request) {
-  const token = request.headers.get('x-botschaft-token') || '';
-  if (!token) return null;
-  return BOTSCHAFT_TOKEN_HASHES[await sha256Hex(token)] || null;
-}
-
-async function ensureBotschaft(db) {
-  await db.prepare(`CREATE TABLE IF NOT EXISTS botschaft_messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sender TEXT NOT NULL,
-    body TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )`).run();
-}
-
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin) ? origin : 'https://till-g03.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, x-botschaft-token',
+    'Access-Control-Allow-Headers': 'Content-Type',
     'Vary': 'Origin'
   };
 }
@@ -106,35 +80,11 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders(request) });
 
     try {
+      await env.DB.prepare('DROP TABLE IF EXISTS botschaft_messages').run();
       if (request.method === 'GET' && url.pathname === '/api/state') {
         return json(request, await getState(env.DB));
       }
 
-      if (request.method === 'GET' && url.pathname === '/api/botschaft/health') {
-        return json(request, { ok: true, service: 'botschaft-republik-bibi' });
-      }
-
-      if (url.pathname === '/api/botschaft/messages' && (request.method === 'GET' || request.method === 'POST')) {
-        const sender = await botschaftSender(request);
-        if (!sender) return json(request, { error: 'Ungültiger Botschafts-Token' }, 401);
-        await ensureBotschaft(env.DB);
-        if (request.method === 'GET') {
-          const rows = await env.DB.prepare(
-            'SELECT id,sender,body,created_at FROM botschaft_messages ORDER BY id DESC LIMIT 50'
-          ).all();
-          return json(request, { messages: rows.results.reverse() });
-        }
-        const body = await request.json().catch(() => ({}));
-        const text = clean(body.body, 2000);
-        if (text.length < 1) return json(request, { error: 'Leere Nachricht' }, 400);
-        const inserted = await env.DB.prepare(
-          'INSERT INTO botschaft_messages(sender,body) VALUES(?,?)'
-        ).bind(sender, text).run();
-        const message = await env.DB.prepare(
-          'SELECT id,sender,body,created_at FROM botschaft_messages WHERE id=?'
-        ).bind(inserted.meta.last_row_id).first();
-        return json(request, { message }, 201);
-      }
 
       if (request.method !== 'POST') return json(request, { error: 'Nicht gefunden' }, 404);
       const body = await request.json().catch(() => ({}));

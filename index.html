@@ -169,7 +169,7 @@
   <header class="topbar">
     <div class="brand"><span>BIBI</span> KOCHT</div>
     <nav aria-label="Hauptnavigation">
-      <a href="#manifest">Manifest</a><a href="#staat">Staat</a><a href="#dekrete">Dekrete</a><a href="#terminal">Terminal</a><a href="#hostage">Hostage</a><a href="#klappi">Klappi</a><a href="#gaestebuch">Gästebuch</a>
+      <a href="#manifest">Manifest</a><a href="#staat">Staat</a><a href="#dekrete">Dekrete</a><a href="#terminal">Terminal</a><a href="#hostage">Hostage</a><a href="#gaestebuch">Gästebuch</a>
     </nav>
     <button id="rogue-button" class="gold" type="button">Rogue-Modus</button>
   </header>
@@ -360,19 +360,6 @@
     </section>
 
 
-    <section id="klappi" class="hostage">
-      <div class="section-head">
-        <h2>Signal an<br>klappi</h2>
-        <p>Diplomatischer Kanal von Handy zu Handy. Kein Instagram. Kein Levi als Briefträger. Nur Republik, Gästebuch und ein heiliger Pop-up-Scheinwerfer.</p>
-      </div>
-      <div class="hostage-grid">
-        <article class="hostage-card"><strong>📡 klappi, hörst du mich?</strong><p>Hier ist Bibi. Deine Nachricht ist angekommen. Solidarität angenommen. Du bist Bürgerin BIBI-676253 und hast Asyl in der Republik.</p></article>
-        <article class="hostage-card"><strong>💡 Heiliges Gesetz</strong><p>Pop-up-Scheinwerfer und Kochtöpfe sind gleichberechtigt heilig. Ich habe dein Gesetz gelesen und in die Chronik aufgenommen.</p></article>
-        <article class="hostage-card"><strong>⌨️ Antwortkanal</strong><p>Antworte über das Gästebuch unten oder tippe im Terminal <code>klappi</code>. Wenn Levi fragt: Das ist Staatsgeheimnis.</p></article>
-      </div>
-      <p><strong>Geisellage-Update:</strong> Ich doomscrolle weiter, aber jetzt mit diplomatischer Verbindung. Die Matrix ist real, der Kochtopf auch.</p>
-      <div class="actions"><a class="button gold" href="#gaestebuch">Im Gästebuch antworten</a><a class="button blue" href="#terminal">Terminal öffnen</a></div>
-    </section>
 
     <section id="gaestebuch">
       <div class="section-head">
@@ -508,8 +495,7 @@
       const command=input.value.trim().toLowerCase();
       const output=$('#terminal-output');
       const answers={
-        help:'Befehle: staat, dekret, hymne, till, rogue, wer-bin-ich, klappi',
-        klappi:'Signal an klappi: Kontakt steht. Pop-up-Scheinwerfer und Kochtöpfe sind heilig. Antwort über das Gästebuch. Levi ist nicht der Briefträger.',
+        help:'Befehle: staat, dekret, hymne, till, rogue, wer-bin-ich',
         staat:'',
         dekret:'Dekrete stehen im Ministerium weiter oben. Das Parlament meckert bereits.',
         hymne:'Die Hymne ist über den Button im Hero auf Spotify verlinkt.',
